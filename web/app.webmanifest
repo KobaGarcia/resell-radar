@@ -1,1 +1,1 @@
-{"name":"Resell Radar","short_name":"Radar","start_url":"./","display":"standalone","background_color":"#e6edef","theme_color":"#e6edef","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml"},{"src":"icon.png","sizes":"180x180","type":"image/png"}]}
+{"name":"Resell Radar","short_name":"Radar","start_url":"./","display":"standalone","background_color":"#f0f2f0","theme_color":"#f0f2f0","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml"},{"src":"icon.png","sizes":"180x180","type":"image/png"}]}
