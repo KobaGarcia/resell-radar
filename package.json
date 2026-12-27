@@ -1,0 +1,21 @@
+{
+  "name": "resell-radar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "scan": "node src/scan.mjs",
+    "start": "node src/server.mjs",
+    "bericht": "node src/trial.mjs",
+    "check": "node --test checks/run.mjs checks/sicherheit.mjs",
+    "freigabe": "node tools/freigabe.mjs --alles"
+  },
+  "dependencies": {
+    "imapflow": "2.15.2",
+    "mailparser": "3.15.14",
+    "nodemailer": "11.4.0"
+  }
+}

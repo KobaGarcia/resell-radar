@@ -1,0 +1,42 @@
+# Pakete
+node_modules/
+# Private Daten, Einstellungen, Sicherungen
+data/
+config-branch/
+umzug/
+backup/
+backups/
+*.enc
+*.bak
+*.old
+*.orig
+*~
+# Zugangsdaten
+.env
+.env.*
+*.xml
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*
+secrets.json
+# Mails, Protokolle, Berichte, Testreste
+*.eml
+*.mbox
+*.log
+testbericht.md
+*.tmp
+tmp/
+temp/
+coverage/
+test-results/
+playwright-report/
+.playwright-mcp/
+# Editor, System, lokale KI-Einstellungen
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini

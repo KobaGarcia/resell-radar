@@ -1,0 +1,13 @@
+# Schlägt Updates nur vor, übernimmt nichts von selbst. Die Wartezeit schützt vor frisch manipulierten Paketversionen.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 10 }
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 10 }
+    open-pull-requests-limit: 3

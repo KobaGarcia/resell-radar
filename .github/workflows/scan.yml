@@ -1,0 +1,72 @@
+name: Suche
+# Zwei getrennte Jobs: "scan" kennt die Zugangsdaten, darf aber nichts ins Projekt schreiben.
+# "speichern" darf schreiben, kennt keine Zugangsdaten und führt keinen fremden Code aus.
+on:
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: scan
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24, package-manager-cache: false }
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - name: Verschlüsselte Daten holen
+        run: |
+          mkdir -p data config-branch
+          # Nur ein nachweislich fehlender Zweig gilt als leer. Bei Netzfehlern bricht der Lauf ab, statt Daten zu überschreiben.
+          heads=$(git ls-remote --heads origin)
+          for b in data config; do
+            if grep -q "refs/heads/$b$" <<<"$heads"; then
+              git fetch -q --depth 1 origin "refs/heads/$b"
+              git archive FETCH_HEAD | tar -x -C "$([ $b = data ] && echo data || echo config-branch)"
+            fi
+          done
+      - name: Suchen und bewerten
+        timeout-minutes: 7
+        env:
+          RADAR_KEY: ${{ secrets.RADAR_KEY }}
+          RADAR_CONFIG: config-branch
+          VERBOSE: '0'
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          MAIL_HOST: ${{ secrets.MAIL_HOST }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+        run: node src/scan.mjs
+      - name: Nur Verschlüsseltes weitergeben
+        run: node tools/versiegelt.mjs data
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { name: daten, path: data, retention-days: 1, if-no-files-found: error }
+  speichern:
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: daten, path: data }
+      - name: Speichern (immer nur ein Commit, das Projekt wächst nicht)
+        env: { GH: '${{ github.token }}' }
+        run: |
+          cd data
+          test "$(ls -A | sort | tr '\n' ' ')" = "market.enc state.enc " || { echo "Unerwartete Datei, Abbruch"; exit 1; }
+          for f in market.enc state.enc; do test "$(head -c 4 $f)" = "RR2:" || { echo "Unverschlüsselte Datei, Abbruch"; exit 1; }; done
+          git init -q -b data && git add -- market.enc state.enc
+          git -c user.name=radar -c user.email=radar@users.noreply.github.com commit -qm "data"
+          for i in 1 2 3; do
+            git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY" data && exit 0
+            sleep $((i * 5))
+          done
+          echo "Speichern fehlgeschlagen"; exit 1
