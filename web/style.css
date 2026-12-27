@@ -56,3 +56,4 @@ html.away body{visibility:hidden}
 [hidden]{display:none!important}
 .top{flex-wrap:wrap}.brand,.top .btn{white-space:nowrap}.top .fresh{flex:1 1 90px;min-width:90px}
 @media (max-width:520px){.top{gap:8px}.brand{flex:1}.top .fresh{order:9;flex-basis:100%;text-align:left}}
+.ai{background:var(--ground);border-radius:10px;padding:14px;margin:0 0 16px}.ai .acts{margin:12px 0 4px}.ai .acts .btn{flex:1 1 130px}.ai summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:600}.ai textarea{width:100%;font-size:1rem;margin-bottom:8px}
